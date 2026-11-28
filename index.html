@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>Study Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--navy:#14213d;--blue:#315efb;--bg:#f3f5fa;--card:#fff;--ink:#182235;--muted:#687386;--line:#e3e7ef;--green:#14845c;--red:#bd4038;--amber:#a76508}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}header{background:var(--navy);color:white;padding:20px 16px 16px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}.wrap{max-width:1000px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 10px;position:sticky;top:0;background:var(--bg);z-index:3}.tab{border:1px solid var(--line);background:white;color:var(--ink);padding:10px 13px;border-radius:10px;white-space:nowrap;font-weight:650}.tab.active{background:var(--blue);border-color:var(--blue);color:white}.panel{display:none;gap:13px}.panel.active{display:grid}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card,.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}.metric{font-size:25px;font-weight:750;margin-top:5px}.muted,.hint{color:var(--muted);font-size:12px}.section{font-size:17px;font-weight:750;margin:2px 0 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:8px}.field{display:grid;gap:5px;margin:9px 0}label{font-size:13px;font-weight:650;color:#3b4658}input,select,textarea{width:100%;border:1px solid #cfd6e2;border-radius:9px;padding:11px;background:white;color:var(--ink);font:inherit;min-width:0}textarea{min-height:70px;resize:vertical}button,.filebtn{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:white;font:650 14px system-ui;cursor:pointer}.secondary{background:#e9edff;color:#2446c7}.danger{background:#fce9e7;color:#a52d28}.ghost{background:#eef1f6;color:#263246}.small{padding:7px 9px;font-size:12px}.progress{height:9px;border-radius:20px;background:#e9edf4;overflow:hidden;margin:8px 0}.progress span{display:block;height:100%;background:var(--blue);border-radius:20px}.unit{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;background:#fff}.unit h3{font-size:15px;margin:0}.unit p{margin:4px 0;color:var(--muted);font-size:12px}.list{display:grid;gap:8px}.item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px}.item strong{display:block}.pill{font-size:11px;border-radius:20px;padding:4px 7px;background:#eef1f6;color:#485468}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.empty{color:var(--muted);text-align:center;padding:18px}.chartrow{display:grid;grid-template-columns:minmax(85px,1fr) 2fr 42px;gap:8px;align-items:center;font-size:12px;margin:8px 0}.chartrow .progress{margin:0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--muted)}.hide{display:none!important}footer{padding:20px 4px;color:var(--muted);font-size:11px;text-align:center}
+@media(min-width:700px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.forms2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel.active{gap:16px}}
+@media print{header,.tabs,button,.filebtn,.no-print{display:none!important}body{background:white}.wrap{max-width:none;padding:0}.panel{display:none!important}#reports{display:grid!important}.card,.box{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>Study Tracker</h1><p>IIT JAM Biotechnology · GAT-B · TIFR Biology</p></header>
+<div class="wrap">
+<nav class="tabs" aria-label="Main navigation">
+<button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="lectures">Lectures</button><button class="tab" data-tab="tests">Tests</button><button class="tab" data-tab="revision">Revision</button><button class="tab" data-tab="planner">Planner</button><button class="tab" data-tab="reports">Reports</button><button class="tab" data-tab="backup">Backup</button>
+</nav>
+<section id="dashboard" class="panel active">
+<div class="between"><div><div class="section">Preparation overview</div><div class="muted" id="todayLabel"></div></div><button class="small secondary" onclick="showTab('lectures')">Update lectures</button></div>
+<div class="cards" id="metrics"></div>
+<div class="box"><div class="section">Subject progress</div><div id="subjectProgress"></div></div>
+<div class="box"><div class="section">Unit-wise performance</div><div class="muted">Based on your latest test score for each unit.</div><div id="weakness"></div></div>
+<div class="box"><div class="section">Study consistency</div><div id="streakInfo"></div></div>
+</section>
+<section id="lectures" class="panel">
+<div class="box">
+<div class="section">Add a unit</div>
+<div class="forms2">
+<div class="field"><label>Exam</label><select id="unitExam"><option>IIT JAM Biotechnology</option><option>GAT-B</option><option>TIFR</option><option>Common preparation</option></select></div>
+<div class="field"><label>Subject</label><select id="unitSubject"><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>General Aptitude</option></select></div>
+<div class="field"><label>Unit name</label><input id="unitName" placeholder="e.g. Cell Biology"></div>
+<div class="field"><label>Total lectures planned</label><input id="unitTotal" type="number" min="0" value="0"></div>
+</div>
+<div class="field"><label>Notes (optional)</label><textarea id="unitNotes" placeholder="Topics, resources, reminders..."></textarea></div>
+<button onclick="addUnit()">Add unit</button>
+</div>
+<div class="between"><div class="section">Your units</div><select id="unitFilter" style="width:auto" onchange="renderUnits()"><option value="All">All subjects</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>General Aptitude</option></select></div>
+<div id="unitList" class="list"></div>
+</section>
+<section id="tests" class="panel">
+<div class="box">
+<div class="section">Record a test</div>
+<div class="forms2">
+<div class="field"><label>Test name</label><input id="testName" placeholder="e.g. Cell Biology test 1"></div>
+<div class="field"><label>Date</label><input id="testDate" type="date"></div>
+<div class="field"><label>Unit</label><select id="testUnit"></select></div>
+<div class="field"><label>Maximum marks</label><input id="testMax" type="number" min="0" step="any" placeholder="100"></div>
+<div class="field"><label>Marks obtained</label><input id="testScore" type="number" step="any" placeholder="65"></div>
+<div class="field"><label>Correct answers</label><input id="testCorrect" type="number" min="0" placeholder="e.g. 32"></div>
+<div class="field"><label>Incorrect answers</label><input id="testWrong" type="number" min="0" placeholder="e.g. 8"></div>
+<div class="field"><label>Unanswered</label><input id="testBlank" type="number" min="0" placeholder="e.g. 10"></div>
+</div>
+<div class="field"><label>Topics/questions to improve</label><textarea id="testNotes" placeholder="List weak topics, mistakes, concepts to revisit..."></textarea></div>
+<button onclick="addTest()">Save test result</button>
+<div class="hint">Enter marks and question counts as shown on your test. The app calculates percentage and keeps each attempt as a separate record.</div>
+</div>
+<div class="box"><div class="section">Test history</div><div id="testList" class="list"></div></div>
+</section>
+<section id="revision" class="panel">
+<div class="box">
+<div class="section">Log a revision</div>
+<div class="field"><label>Unit</label><select id="revisionUnit"></select></div>
+<div class="forms2"><div class="field"><label>Revision number</label><select id="revisionNumber"><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div><div class="field"><label>Next revision due</label><input id="revisionDue" type="date"></div></div>
+<div class="field"><label>Revision notes (optional)</label><textarea id="revisionNotes"></textarea></div>
+<button onclick="addRevision()">Save revision</button>
+</div>
+<div class="box"><div class="section">Revision history & due items</div><div id="revisionList" class="list"></div></div>
+</section>
+<section id="planner" class="panel">
+<div class="box">
+<div class="section">Add a study task</div>
+<div class="forms2"><div class="field"><label>Date</label><input id="taskDate" type="date"></div><div class="field"><label>Planned duration (minutes)</label><input id="taskMinutes" type="number" min="1" placeholder="60"></div></div>
+<div class="field"><label>Task</label><input id="taskName" placeholder="e.g. Revise DNA replication"></div>
+<div class="field"><label>Related unit (optional)</label><select id="taskUnit"></select></div>
+<button onclick="addTask()">Add task</button>
+</div>
+<div class="box"><div class="section">Study plan</div><div id="taskList" class="list"></div></div>
+</section>
+<section id="reports" class="panel">
+<div class="box"><div class="between"><div class="section">Progress report</div><button class="small secondary" onclick="window.print()">Print / Save PDF</button></div><div id="reportSummary"></div></div>
+<div class="box"><div class="section">Unit-wise lecture progress</div><div id="lectureReport"></div></div>
+<div class="box"><div class="section">Unit-wise test scores</div><div id="scoreReport"></div></div>
+<div class="box"><div class="section">Weekly study activity</div><div id="weeklyReport"></div></div>
+<div class="box"><div class="section">Test question analysis</div><div id="questionReport"></div></div>
+</section>
+<section id="backup" class="panel">
+<div class="box">
+<div class="section">Data backup</div><p class="muted">Your entries are saved in this browser on this phone. Export backups regularly, especially before clearing browser data or changing phones.</p>
+<div class="row"><button onclick="exportBackup()">Export full backup (JSON)</button><label class="filebtn secondary">Import backup<input id="importFile" type="file" accept=".json,application/json" class="hide" onchange="importBackup(event)"></label></div>
+</div>
+<div class="box">
+<div class="section">Export spreadsheet data</div><p class="muted">CSV files open in Excel, Google Sheets and similar spreadsheet apps.</p><div class="row"><button class="secondary" onclick="exportCSV('units')">Units CSV</button><button class="secondary" onclick="exportCSV('tests')">Tests CSV</button><button class="secondary" onclick="exportCSV('tasks')">Planner CSV</button></div>
+</div>
+<div class="box">
+<div class="section">Data controls</div><button class="danger" onclick="clearData()">Delete all app data</button><p class="hint">This cannot be undone unless you have exported a backup.</p>
+</div>
+</section>
+<footer>Study Tracker · Data stays on this device unless you export it. No account or server required.</footer>
+</div>
+<script>
+const KEY='studyTracker_v1';
+const subjects=['Biology','Chemistry','Physics','Mathematics','General Aptitude'];
+let db=load();
+function fresh(){return {units:[],tests:[],revisions:[],tasks:[]}}
+function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateNow(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function pct(a,b){return b>0?Math.round(a/b*100):0}
+function showTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='tests'||name==='revision'||name==='planner')fillUnitSelects()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function addUnit(){let name=document.getElementById('unitName').value.trim(),total=Number(document.getElementById('unitTotal').value);if(!name){alert('Enter a unit name.');return}if(total<0||!Number.isFinite(total)){alert('Enter a valid lecture count.');return}db.units.push({id:id(),exam:unitExam.value,subject:unitSubject.value,name,total,completed:0,notes:unitNotes.value.trim(),created:dateNow()});unitName.value='';unitTotal.value=0;unitNotes.value='';save()}
+function updateCompleted(uid,val){let u=db.units.find(x=>x.id===uid);if(!u)return;u.completed=Math.max(0,Math.min(u.total,Number(val)||0));save()}
+function changeTotal(uid,val){let u=db.units.find(x=>x.id===uid);if(!u)return;u.total=Math.max(0,Number(val)||0);u.completed=Math.min(u.completed,u.total);save()}
+function deleteUnit(uid){if(!confirm('Delete this unit and its linked tests, revisions and planner tasks?'))return;db.units=db.units.filter(x=>x.id!==uid);db.tests=db.tests.filter(x=>x.unitId!==uid);db.revisions=db.revisions.filter(x=>x.unitId!==uid);db.tasks=db.tasks.filter(x=>x.unitId!==uid);save()}
+function renderUnits(){let filter=unitFilter.value;let arr=db.units.filter(u=>filter==='All'||u.subject===filter);unitList.innerHTML=arr.length?arr.map(u=>`<div class="unit"><div class="between"><div><h3>${esc(u.name)}</h3><p>${esc(u.exam)} · ${esc(u.subject)}</p></div><span class="pill">${pct(u.completed,u.total)}%</span></div><div class="progress"><span style="width:${pct(u.completed,u.total)}%"></span></div><div class="forms2"><div class="field"><label>Completed lectures</label><input type="number" min="0" max="${u.total}" value="${u.completed}" onchange="updateCompleted('${u.id}',this.value)"></div><div class="field"><label>Total lectures</label><input type="number" min="0" value="${u.total}" onchange="changeTotal('${u.id}',this.value)"></div></div><p>${u.completed} completed · ${Math.max(0,u.total-u.completed)} pending</p>${u.notes?`<p>${esc(u.notes)}</p>`:''}<button class="small danger" onclick="deleteUnit('${u.id}')">Delete unit</button></div>`).join(''):'<div class="empty">No units yet. Add your first unit above.</div>';fillUnitSelects()}
+function fillSelect(el,includeAll=false){let old=el.value;el.innerHTML=(includeAll?'<option value="">Select a unit</option>':'')+db.units.map(u=>`<option value="${u.id}">${esc(u.subject)} — ${esc(u.name)}</option>`).join('');if([...el.options].some(o=>o.value===old))el.value=old}
+function fillUnitSelects(){['testUnit','revisionUnit','taskUnit'].forEach(id=>{let e=document.getElementById(id);if(e)fillSelect(e,true)})}
+function addTest(){let unitId=testUnit.value,unit=db.units.find(u=>u.id===unitId),name=testName.value.trim(),max=Number(testMax.value),score=Number(testScore.value);if(!unit){alert('Add and select a unit first.');return}if(!name||!testDate.value||!(max>0)||!Number.isFinite(score)||score<0||score>max){alert('Enter a test name, date, valid maximum marks and score.');return}let correct=Number(testCorrect.value)||0,wrong=Number(testWrong.value)||0,blank=Number(testBlank.value)||0;db.tests.push({id:id(),unitId,name,date:testDate.value,max,score,correct,wrong,blank,notes:testNotes.value.trim()});testName.value='';testMax.value='';testScore.value='';testCorrect.value='';testWrong.value='';testBlank.value='';testNotes.value='';save()}
+function deleteTest(tid){if(confirm('Delete this test result?')){db.tests=db.tests.filter(t=>t.id!==tid);save()}}
+function renderTests(){let arr=[...db.tests].sort((a,b)=>b.date.localeCompare(a.date));testList.innerHTML=arr.length?arr.map(t=>{let u=db.units.find(x=>x.id===t.unitId);return `<div class="item"><div class="between"><strong>${esc(t.name)}</strong><span class="pill">${pct(t.score,t.max)}%</span></div><div class="muted">${esc(u?.name||'Deleted unit')} · ${t.date} · ${t.score}/${t.max}</div><div class="muted">Correct ${t.correct} · Incorrect ${t.wrong} · Unanswered ${t.blank}</div>${t.notes?`<p class="muted">${esc(t.notes)}</p>`:''}<button class="small danger" onclick="deleteTest('${t.id}')">Delete</button></div>`}).join(''):'<div class="empty">No tests recorded yet.</div>'}
+function addRevision(){let unitId=revisionUnit.value;if(!db.units.some(u=>u.id===unitId)){alert('Add and select a unit first.');return}db.revisions.push({id:id(),unitId,number:revisionNumber.value,due:revisionDue.value,notes:revisionNotes.value.trim(),date:dateNow()});revisionDue.value='';revisionNotes.value='';save()}
+function deleteRevision(rid){if(confirm('Delete revision record?')){db.revisions=db.revisions.filter(r=>r.id!==rid);save()}}
+function renderRevisions(){let arr=[...db.revisions].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));revisionList.innerHTML=arr.length?arr.map(r=>{let u=db.units.find(x=>x.id===r.unitId),due=r.due&&r.due<dateNow()?'Overdue':r.due===dateNow()?'Due today':'Scheduled';return `<div class="item"><div class="between"><strong>${esc(u?.name||'Deleted unit')} · Revision ${esc(r.number)}</strong><span class="pill ${due==='Overdue'?'bad':''}">${due}</span></div><div class="muted">Completed ${r.date} · Next: ${r.due||'Not set'}</div>${r.notes?`<p class="muted">${esc(r.notes)}</p>`:''}<button class="small danger" onclick="deleteRevision('${r.id}')">Delete</button></div>`}).join(''):'<div class="empty">No revisions logged yet.</div>'}
+function addTask(){let name=taskName.value.trim(),date=taskDate.value,minutes=Number(taskMinutes.value);if(!name||!date||!(minutes>0)){alert('Enter a task, date and planned duration.');return}db.tasks.push({id:id(),name,date,minutes,unitId:taskUnit.value,done:false});taskName.value='';taskMinutes.value='';save()}
+function toggleTask(tid){let t=db.tasks.find(x=>x.id===tid);if(t){t.done=!t.done;save()}}
+function deleteTask(tid){if(confirm('Delete this task?')){db.tasks=db.tasks.filter(x=>x.id!==tid);save()}}
+function renderTasks(){let arr=[...db.tasks].sort((a,b)=>a.date.localeCompare(b.date));taskList.innerHTML=arr.length?arr.map(t=>{let u=db.units.find(x=>x.id===t.unitId);return `<div class="item"><div class="between"><strong style="${t.done?'text-decoration:line-through;color:#687386':''}">${esc(t.name)}</strong><span class="pill">${t.done?'Done':'Pending'}</span></div><div class="muted">${t.date} · ${t.minutes} min ${u?'· '+esc(u.name):''}</div><div class="row" style="margin-top:8px"><button class="small secondary" onclick="toggleTask('${t.id}')">${t.done?'Mark pending':'Mark done'}</button><button class="small danger" onclick="deleteTask('${t.id}')">Delete</button></div></div>`}).join(''):'<div class="empty">No study tasks planned yet.</div>'}
+function latestScores(){let map={};db.tests.forEach(t=>{if(!map[t.unitId]||t.date>map[t.unitId].date)map[t.unitId]=t});return map}
+function renderDashboard(){let total=db.units.reduce((s,u)=>s+u.total,0),done=db.units.reduce((s,u)=>s+u.completed,0),pending=total-done,avg=db.tests.length?Math.round(db.tests.reduce((s,t)=>s+pct(t.score,t.max),0)/db.tests.length):0;let metrics=[['Units',db.units.length],['Lectures completed',done],['Lectures pending',pending],['Syllabus progress',pct(done,total)+'%'],['Tests attempted',db.tests.length],['Average test score',avg+'%'],['Revisions logged',db.revisions.length],['Tasks completed',db.tasks.filter(t=>t.done).length+'/'+db.tasks.length]];document.getElementById('metrics').innerHTML=metrics.map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('');document.getElementById('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+subjectProgress.innerHTML=subjects.map(s=>{let us=db.units.filter(u=>u.subject===s),a=us.reduce((n,u)=>n+u.completed,0),b=us.reduce((n,u)=>n+u.total,0);return `<div class="chartrow"><span>${s}</span><div class="progress"><span style="width:${pct(a,b)}%"></span></div><b>${pct(a,b)}%</b></div>`}).join('');
+let scores=latestScores(),rank=db.units.map(u=>({u,score:scores[u.id]?pct(scores[u.id].score,scores[u.id].max):null})).filter(x=>x.score!==null).sort((a,b)=>a.score-b.score);weakness.innerHTML=rank.length?rank.map(x=>`<div class="chartrow"><span>${esc(x.u.name)}</span><div class="progress"><span style="width:${x.score}%;background:${x.score<50?'#bd4038':x.score<70?'#c58a22':'#14845c'}"></span></div><b>${x.score}%</b></div>`).join(''):'<div class="empty">Add unit-wise test results to identify weak units.</div>';
+let dates=[...new Set(db.tasks.filter(t=>t.done).map(t=>t.date))].sort().reverse(),streak=0,check=new Date();check.setHours(0,0,0,0);let set=new Set(dates);while(set.has(`${check.getFullYear()}-${String(check.getMonth()+1).padStart(2,'0')}-${String(check.getDate()).padStart(2,'0')}`)){streak++;check.setDate(check.getDate()-1)}let last7=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);let k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return set.has(k)}).filter(Boolean).length;streakInfo.innerHTML=`<div class="metric">${streak} day${streak===1?'':'s'} current streak</div><p class="muted">${last7}/7 days with at least one completed planner task in the last 7 days. Complete a planner task to count a study day.</p>`}
+function renderReports(){let total=db.units.reduce((s,u)=>s+u.total,0),done=db.units.reduce((s,u)=>s+u.completed,0),avg=db.tests.length?Math.round(db.tests.reduce((s,t)=>s+pct(t.score,t.max),0)/db.tests.length):0;reportSummary.innerHTML=`<div class="cards"><div><div class="muted">Syllabus</div><b>${pct(done,total)}%</b></div><div><div class="muted">Lectures pending</div><b>${total-done}</b></div><div><div class="muted">Tests</div><b>${db.tests.length}</b></div><div><div class="muted">Average score</div><b>${avg}%</b></div></div>`;
+lectureReport.innerHTML=db.units.length?db.units.map(u=>`<div class="chartrow"><span>${esc(u.name)}</span><div class="progress"><span style="width:${pct(u.completed,u.total)}%"></span></div><b>${u.completed}/${u.total}</b></div>`).join(''):'<div class="empty">No units.</div>';
+let latest=latestScores();scoreReport.innerHTML=db.units.filter(u=>latest[u.id]).length?db.units.filter(u=>latest[u.id]).map(u=>{let t=latest[u.id],p=pct(t.score,t.max);return `<div class="chartrow"><span>${esc(u.name)}</span><div class="progress"><span style="width:${p}%;background:${p<50?'#bd4038':p<70?'#c58a22':'#14845c'}"></span></div><b>${p}%</b></div>`}).join(''):'<div class="empty">No unit-wise test scores.</div>';
+let days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);let k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;return {k,label:d.toLocaleDateString(undefined,{weekday:'short'}),mins:db.tasks.filter(t=>t.date===k&&t.done).reduce((s,t)=>s+t.minutes,0)}});weeklyReport.innerHTML=days.map(d=>`<div class="chartrow"><span>${d.label}</span><div class="progress"><span style="width:${Math.min(100,d.mins/180*100)}%"></span></div><b>${d.mins}m</b></div>`).join('');
+let c=db.tests.reduce((s,t)=>s+t.correct,0),w=db.tests.reduce((s,t)=>s+t.wrong,0),b=db.tests.reduce((s,t)=>s+t.blank,0);questionReport.innerHTML=`<div class="cards"><div><div class="muted">Correct</div><div class="metric good">${c}</div></div><div><div class="muted">Incorrect</div><div class="metric bad">${w}</div></div><div><div class="muted">Unanswered</div><div class="metric">${b}</div></div><div><div class="muted">Accuracy</div><div class="metric">${c+w?pct(c,c+w):0}%</div></div></div><p class="hint">Accuracy = correct ÷ (correct + incorrect). Counts are totals across all tests. Enter question counts consistently for meaningful analysis.</p>`}
+function renderAll(){renderUnits();renderTests();renderRevisions();renderTasks();renderDashboard();renderReports();fillUnitSelects()}
+function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportBackup(){download('study-tracker-backup-'+dateNow()+'.json',JSON.stringify(db,null,2),'application/json')}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.units)||!Array.isArray(x.tests)||!Array.isArray(x.tasks)||!Array.isArray(x.revisions))throw Error();if(!confirm('Replace current data with this backup? Export your current data first if needed.'))return;db=x;save();alert('Backup imported.')}catch(err){alert('Invalid Study Tracker backup file.')}};r.readAsText(f);e.target.value=''}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function exportCSV(kind){let rows;if(kind==='units')rows=[['Exam','Subject','Unit','Total lectures','Completed','Pending','Progress %','Notes'],...db.units.map(u=>[u.exam,u.subject,u.name,u.total,u.completed,u.total-u.completed,pct(u.completed,u.total),u.notes])];else if(kind==='tests')rows=[['Test','Date','Unit','Score','Maximum','Percentage','Correct','Incorrect','Unanswered','Notes'],...db.tests.map(t=>[t.name,t.date,db.units.find(u=>u.id===t.unitId)?.name||'',t.score,t.max,pct(t.score,t.max),t.correct,t.wrong,t.blank,t.notes])];else rows=[['Task','Date','Minutes','Unit','Completed'],...db.tasks.map(t=>[t.name,t.date,t.minutes,db.units.find(u=>u.id===t.unitId)?.name||'',t.done?'Yes':'No'])];download('study-tracker-'+kind+'-'+dateNow()+'.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8')}
+function clearData(){if(confirm('Permanently delete all Study Tracker data from this browser?')){db=fresh();save()}}
+testDate.value=dateNow();taskDate.value=dateNow();renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
